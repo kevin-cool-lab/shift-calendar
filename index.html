@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>班表轉換器｜V7 自動排除週計</title>
+<title>班表轉換器｜V8 日期文字檢測</title>
 <style>
 :root{font-family:system-ui,-apple-system,'Noto Sans TC',sans-serif;color:#14243a;background:#f5f7fb}*{box-sizing:border-box}body{margin:0}header{background:#132b50;color:white;padding:24px 16px}header .inner,main{max-width:1100px;margin:auto}header h1{margin:0;font-size:25px}header p{opacity:.82;margin:7px 0 0;font-size:14px}main{padding:18px 12px 60px}.panel{background:white;border-radius:15px;box-shadow:0 4px 24px #172b4d0b;padding:17px;margin-bottom:14px}h2{font-size:18px;margin:0 0 11px}.muted{color:#607087;font-size:13px;line-height:1.65}.flex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}label{font-weight:650;font-size:13px}input,select,button{font:inherit}input[type=number],select,input[type=text]{padding:10px;border:1px solid #cfd8e4;border-radius:9px;background:#fff;max-width:100%}input[type=file]{width:100%;padding:10px;border:1px dashed #8da0b8;border-radius:10px}button{border:0;background:#2359a9;color:#fff;border-radius:9px;padding:11px 15px;cursor:pointer;font-weight:650}button.secondary{background:#e8eff9;color:#234c83}button.danger{background:#f9e7e5;color:#9b3030}button:disabled{opacity:.45;cursor:not-allowed}.step{display:inline-flex;background:#e9f1ff;color:#2359a9;border-radius:20px;padding:3px 10px;margin-right:7px;font-size:13px}.board{border:1px solid #cbd5e1;background:#e9edf3;border-radius:12px;overflow:auto;max-height:65vh;touch-action:pan-x pan-y}.board canvas{display:block;width:100%;max-width:none;height:auto;touch-action:none;cursor:crosshair}.board .hint{padding:20px;text-align:center;color:#6c7889}.status{border-radius:10px;background:#f0f5fb;padding:12px;white-space:pre-wrap;font-size:13px;line-height:1.6}.error{background:#fff0ec;color:#a53729}.good{background:#eaf7ef;color:#1c7040}.bar{width:100%;height:15px;background:#e2e8f0;border-radius:100px;overflow:hidden;margin:10px 0 5px}.bar>div{height:100%;width:0;background:#2877ca;transition:width .2s}.bar.indeterminate>div{width:38%;animation:ind 1.4s infinite ease-in-out}@keyframes ind{0%{transform:translateX(-110%)}100%{transform:translateX(270%)}}.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:7px;margin-top:12px}.cell{border:1px solid #d5deea;padding:9px 6px;border-radius:9px;background:#fff;text-align:center;cursor:pointer;font-size:12px}.cell.off{background:#ffe8de;border-color:#edb6a0;color:#944b33}.cell .top{font-weight:700;font-size:16px}.cell .sub{font-size:11px;color:#66768e}.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.gridcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.dow{text-align:center;font-size:12px;color:#526079;padding:7px 0}.day{min-height:85px;background:#fafbfd;border:1px solid #e1e7f0;border-radius:8px;padding:6px 4px;min-width:0}.day.empty{background:transparent;border-color:transparent}.day .num{font-size:12px;color:#526079}.chip{margin-top:7px;padding:5px 3px;border-radius:6px;text-align:center;font-size:12px;overflow-wrap:anywhere;font-weight:650;color:#18334f}.shift-edit{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:9px}.shift-edit label{display:flex;flex-direction:column;gap:3px;font-weight:400}.shift-edit input{width:100%;min-width:0}.foot{font-size:12px;color:#65758a}.hidden{display:none!important}.note{border-left:4px solid #3986d2;background:#eff6ff;padding:10px 12px;border-radius:4px;font-size:13px}.check{display:flex;align-items:center;gap:6px;font-size:13px}.mini{font-size:12px}.preview-strip{width:100%;max-height:140px;object-fit:contain;background:#edf2f8;border-radius:8px;border:1px solid #cdd9e7}details{margin-top:8px}summary{cursor:pointer} .mobiletools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.mobiletools button{flex:1;min-width:72px}.board{overscroll-behavior:contain}.board.panning canvas{cursor:grab}.quickedit{display:flex;flex-direction:column;gap:8px}.editrow{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:10px;padding:7px 9px;background:#f7f9fc;border-radius:9px}.editrow label{font-weight:650}.editrow input{width:100%;min-width:0;background:white}.help-pill{border:1px solid #cdd8e8;padding:7px;border-radius:9px;color:#445775;font-size:12px}.imageout{background:#fff;padding:8px}.board canvas:focus-visible{outline:3px solid #5ba7e8} @media(max-width:560px){header h1{font-size:22px}.panel{padding:13px}.day{min-height:68px;padding:4px 2px}.chip{font-size:10px;padding:5px 1px}.gridcal{gap:3px}}
 
@@ -56,14 +56,18 @@ details.advanced{border:1px dashed #e7b2cc;padding:11px;border-radius:14px;margi
 .ocrthumb{width:76px;height:38px;object-fit:contain;border:1px solid #f4c9d9;border-radius:6px;background:white}
 .shiftlegend{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}.shiftlegend span{padding:5px 9px;background:#ffedf6;border-radius:9px;font-size:12px;color:#a52763}
 @media(max-width:430px){.editrow{grid-template-columns:54px minmax(0,1fr)}.editrow .verify{min-width:47px;font-size:10px}.editrow select{font-size:13px}.ocrthumb{width:61px;height:31px}}
+
+/* V8 mobile: move and resize existing horizontal selection bands */
+#quickCanvas{touch-action:pan-x;cursor:crosshair}#quickImg{touch-action:pan-x}
+.dragHelp{font-size:12px;color:#a22963;background:#fff0f6;padding:9px;border-radius:9px;margin:7px 0}
 </style>
 </head>
 <body>
-<header><div class="inner"><h1>🌸 班表轉換器</h1><p>手機雙列選取 × 自動排除週計 × 逐日確認</p></div></header>
+<header><div class="inner"><h1>🌸 班表轉換器</h1><p>手機可拖動選取框 × 星期文字判別 × 逐日確認</p></div></header>
 <main>
 <section class="panel"><h2><span class="step">01</span> 選擇月份、上傳班表</h2><div class="flex"><label>年份 <input id="year" type="number" min="2020" max="2100" value="2026" style="width:90px"></label><label>月份 <select id="month"></select></label><label style="flex:1;min-width:210px">班表圖片 <input id="file" type="file" accept="image/*"></label></div><p class="muted">圖片只在這台裝置處理，不會傳到伺服器。支援 PNG、JPG、手機截圖。先用同一張圖片完成兩次框選；圖片必須包含整月日期和個人班別。</p></section>
 <section class="panel" id="quickSection"><h2><span class="step">02</span> 手機快速選取（推薦）</h2>
-<p class="muted">不用拖曳長方形！<b>直接點圖片上的日期列，再點自己的班別列</b>。圖片以較大的高度顯示，可以左右滑看內容；點擊任何一處該列即可。下方滑桿能微調位置與高度。</p>
+<p class="muted"><b>先點一下日期＋星期列，再點自己的班別列。</b> 若選歪，可直接按住已選的粉紅／青色框上下拖動；也可拖曳框的上下邊緣改變高度，或使用滑桿微調。日期區請務必同時包含日期和星期文字。</p>
 <div class="quickPanel">
 <div class="quickActions"><button type="button" id="quickDate">① 點選日期列</button><button type="button" class="secondary" id="quickShift">② 點選班別列</button></div>
 <div class="quickPrompt" id="quickPrompt">請先上傳圖片，再點「① 點選日期列」。</div>
@@ -80,10 +84,10 @@ details.advanced{border:1px dashed #e7b2cc;padding:11px;border-radius:14px;margi
 <details class="advanced"><summary class="summaryTop">進階操作：傳統拖曳框選（必要時才用）</summary>
 <section class="panel"><h2><span class="step">02</span> 手動框選（進階）</h2><p class="muted">先按「框日期＋星期」並拖曳選取上方兩列；再按「框個人班別」選取對應的「班別代碼」單列（盡量不含工時）。請讓兩個框的左右範圍涵蓋同一段月份表格。手機可先放大，再使用「移動畫面」滑動；切回「框選／調整」後可以拖曳框角控制點。</p><div class="controls"><button id="dateMode">① 框日期＋星期</button><button id="shiftMode" class="secondary">② 框個人班別</button><button id="resetBox" class="secondary">清除目前框選</button><span id="modeMsg" class="muted">請先上傳圖片</span></div><div class="mobiletools"><button id="zoomOut" class="secondary" type="button">－ 縮小</button><button id="zoomIn" class="secondary" type="button">＋ 放大</button><button id="panMode" class="secondary" type="button">✋ 移動畫面</button><button id="selectMode" type="button">▣ 框選／調整</button></div><div class="help-pill">手機操作：先放大（建議 2～4 倍）→ 用「移動畫面」找到日期列 → 切回「框選／調整」拖曳。已選的框可拖動角落圓點微調。</div><div class="board" id="board"><div class="hint" id="emptyBoard">選擇圖片後，這裡會出現可拖曳框選的班表。</div><canvas id="canvas" class="hidden"></canvas></div><div id="regions" class="status" style="margin-top:10px">尚未框選。</div><div class="flex" style="margin-top:10px"><button id="detect" disabled>③ 分析日期欄位</button><button id="sample" class="secondary">載入 12 月示範資料（無需 OCR）</button></div></section>
 </details>
-<section class="panel" id="columnsPanel"><h2><span class="step">03</span> 校正日期欄位</h2><p class="muted">系統依日期欄寬度與月份天數自動排除較窄的「週計」欄。請只確認顯示的日期欄數；若版型特殊、欄位數量不符，請重新選取完整日期列。下方保留進階手動切換作為備援。</p><div id="colStatus" class="status">請先用手機快速選取日期列和班別列，再分析欄位。</div><div class="controls"><button id="autoSkip" class="secondary" disabled>重新自動排除非日期欄</button><button id="evenColumns" class="secondary" disabled>無格線時：平均切分</button><label class="mini">平均切分總欄數 <input id="totalCols" type="number" min="1" max="62" value="33" style="width:67px"></label></div><div id="cells" class="cells"></div></section>
-<section class="panel"><h2><span class="step">04</span> OCR 辨識班別</h2><div class="note">V7 僅辨識「早 01–11、晚 01–13、全 01–14、內 01–03、忠 01–04」與休／例／國／年。辨識不確定時標示待確認，必須自行選班別。英文代碼（P、CF 等）不會套用。</div><div class="flex"><label>辨識語言 <select id="lang"><option value="chi_tra+eng">繁體中文 + 英文（完整）</option><option value="chi_tra">只用繁體中文</option><option value="eng">只用英文（較快，但無法辨識休／例等中文字）</option></select></label><button id="runOCR" disabled>開始 OCR 辨識</button><button id="retry" class="secondary" disabled>重試初始化</button><button id="stopOCR" class="danger" disabled>停止 OCR</button></div><div class="bar" id="progressBar"><div id="progressFill"></div></div><div id="progressTxt" class="muted" aria-live="polite">尚未開始。GitHub Pages 版本從本站下載 OCR 檔案；首次下載會顯示已知大小檔案的真實進度，後續一般可由瀏覽器快取。</div><div id="ocrStatus" class="status" style="margin-top:10px">OCR 不會自動開始下載；請先檢查上方日期格數是否正確。下載進度若沒有可用百分比，會顯示「正在處理」及最後更新時間，逾時會報錯，不會無限等待。</div><details><summary class="mini">OCR 偵錯紀錄／網路故障排除</summary><pre id="ocrLog" style="white-space:pre-wrap;font-size:11px;max-height:230px;overflow:auto"></pre><p class="muted">GitHub Pages 版本會優先使用同站 OCR 資源，不依賴外部 CDN。請確認 GitHub Actions 的 OCR 部署成功；單獨用 file:// 開啟 HTML 時 OCR 資源可能無法載入。</p></details></section>
+<section class="panel" id="columnsPanel"><h2><span class="step">03</span> 校正日期欄位</h2><p class="muted">系統優先檢查每格的「星期文字」區域是否有墨色筆畫；例如週計欄的星期格通常為空白，因此不必自己數第幾格。若日期和星期的裁切不完整，會提示調整框選，不會只靠窄欄寬度強制排除。</p><div id="colStatus" class="status">請先用手機快速選取日期列和班別列，再分析欄位。</div><div class="controls"><button id="autoSkip" class="secondary" disabled>重新偵測星期空白欄</button><button id="evenColumns" class="secondary" disabled>無格線時：平均切分</button><label class="mini">平均切分總欄數 <input id="totalCols" type="number" min="1" max="62" value="33" style="width:67px"></label></div><div id="cells" class="cells"></div></section>
+<section class="panel"><h2><span class="step">04</span> OCR 辨識班別</h2><div class="note">V8 僅辨識「早 01–11、晚 01–13、全 01–14、內 01–03、忠 01–04」與休／例／國／年。辨識不確定時標示待確認，必須自行選班別。英文代碼（P、CF 等）不會套用。</div><div class="flex"><label>辨識語言 <select id="lang"><option value="chi_tra+eng">繁體中文 + 英文（完整）</option><option value="chi_tra">只用繁體中文</option><option value="eng">只用英文（較快，但無法辨識休／例等中文字）</option></select></label><button id="runOCR" disabled>開始 OCR 辨識</button><button id="retry" class="secondary" disabled>重試初始化</button><button id="stopOCR" class="danger" disabled>停止 OCR</button></div><div class="bar" id="progressBar"><div id="progressFill"></div></div><div id="progressTxt" class="muted" aria-live="polite">尚未開始。GitHub Pages 版本從本站下載 OCR 檔案；首次下載會顯示已知大小檔案的真實進度，後續一般可由瀏覽器快取。</div><div id="ocrStatus" class="status" style="margin-top:10px">OCR 不會自動開始下載；請先檢查上方日期格數是否正確。下載進度若沒有可用百分比，會顯示「正在處理」及最後更新時間，逾時會報錯，不會無限等待。</div><details><summary class="mini">OCR 偵錯紀錄／網路故障排除</summary><pre id="ocrLog" style="white-space:pre-wrap;font-size:11px;max-height:230px;overflow:auto"></pre><p class="muted">GitHub Pages 版本會優先使用同站 OCR 資源，不依賴外部 CDN。請確認 GitHub Actions 的 OCR 部署成功；單獨用 file:// 開啟 HTML 時 OCR 資源可能無法載入。</p></details></section>
 <section class="panel"><h2><span class="step">05</span> 確認班別並產生月曆</h2><p class="muted">每一天都能直接修改。未辨識到的日期會標示「待確認」，不會擅自當成休假。班表讀取後僅暫存在本機瀏覽器。</p><div class="controls"><button id="exportPNG" class="secondary">下載月曆圖片 PNG</button><button id="exportICS">下載 .ics 行事曆</button><button id="exportCSV" class="secondary">下載 CSV</button><button id="saveJSON" class="secondary">下載 JSON</button><button id="clearShifts" class="danger">清空班別</button></div><p class="note">.ics 會匯出為「全天事件」，名稱為班別代碼；未指定上下班時間的代碼不會虛構時間。「休／例／國」也會顯示在月曆，但預設不匯入工作班次。</p><div id="reviewSummary" class="reviewbanner">尚未執行 OCR。辨識後可對照每一天的原圖裁切確認。</div><div class="shiftlegend"><span>早 01–11</span><span>晚 01–13</span><span>全 01–14</span><span>內 01–03</span><span>忠 01–04</span><span>休／例／國／年</span></div><div id="editor" class="quickedit" style="margin:15px 0"></div><h2>月曆預覽</h2><div class="gridcal" id="calendar"></div></section>
-<footer class="foot">班表轉換器 V7 · 自動偵測非日期欄 · 只允許中文班別字典 · 純前端 · 圖片與 OCR 在使用者裝置處理。OCR 套件及模型由公開 GitHub Pages 提供；不使用公司內部 API。支援公開部署 GitHub Pages。</footer>
+<footer class="foot">班表轉換器 V8 · 依星期格文字排除週計 · 只允許中文班別字典 · 純前端 · 圖片與 OCR 在使用者裝置處理。OCR 套件及模型由公開 GitHub Pages 提供；不使用公司內部 API。支援公開部署 GitHub Pages。</footer>
 </main>
 <script>
 'use strict';
@@ -139,21 +143,45 @@ function findLines(b){
  let out=[];for(let i=0;i<repaired.length-1;i++){const w=repaired[i+1]-repaired[i];if(w>step*.55)out.push({x1:repaired[i],x2:repaired[i+1],skip:false})}
  return out
 }
+function weekdayInkScore(col,b){
+ // The date selection must include both date and weekday rows. Week-total
+ // columns are usually blank in the weekday row; a narrower width alone
+ // must NEVER be treated as evidence that a column is a week-total.
+ const image=state.img;if(!image)return 0;
+ const tmp=document.createElement('canvas');tmp.width=image.naturalWidth||image.width;tmp.height=image.naturalHeight||image.height;
+ const ctx=tmp.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);
+ const x=Math.max(0,Math.floor(col.x1+(col.x2-col.x1)*.18));
+ const w=Math.max(1,Math.floor((col.x2-col.x1)*.64));
+ const y=Math.max(0,Math.floor(b.y+b.h*.58));
+ const h=Math.max(1,Math.floor(b.h*.30));
+ if(x+w>tmp.width||y+h>tmp.height)return 0;
+ const data=ctx.getImageData(x,y,w,h).data;let ink=0,total=0;
+ for(let iy=1;iy<h-1;iy++)for(let ix=0;ix<w;ix++){
+  const p=(iy*w+ix)*4,r=data[p],g=data[p+1],bl=data[p+2];
+  // Dark text, unlike pale pink holiday backgrounds or white cells.
+  if(Math.max(r,g,bl)<155)ink++;
+  total++;
+ }
+ return total?ink/total:0;
+}
 function autoMark(cols){
- const count=days(), widths=cols.map(c=>c.x2-c.x1), sorted=[...widths].sort((a,b)=>a-b);
- const median=sorted[Math.floor(sorted.length/2)]||0;
- cols.forEach(c=>c.skip=false);
- const excess=cols.length-count;
- if(excess===0)return {ok:true,skipped:0,reason:'所有欄位都對應日期'};
- if(excess<0||excess>7)return {ok:false,skipped:0,reason:`偵測 ${cols.length} 欄，與 ${count} 天相差太多；請重新框選日期列`};
- const ranked=cols.map((c,i)=>({c,i,w:c.x2-c.x1})).sort((a,b)=>a.w-b.w);
- const boundary=ranked[excess]?.w||median;
- const widestNarrow=ranked[excess-1].w;
- // A weekly-summary column is noticeably narrower than a date column.
- // Never 'guess' which of a series of equal-width columns to discard.
- if(!(widestNarrow<median*.87 && widestNarrow<boundary*.91))return {ok:false,skipped:0,reason:'週計欄的寬度差異不夠明顯，暫不自動猜測，避免整月日期錯位'};
- ranked.slice(0,excess).forEach(x=>x.c.skip=true);
- return {ok:true,skipped:excess,reason:`自動排除 ${excess} 個窄欄（疑似週計）`};
+ cols.forEach(c=>{c.skip=false;c.inkScore=0});
+ const expected=days(),excess=cols.length-expected;
+ if(excess<0||excess>8)return {ok:false,skipped:0,reason:`偵測到 ${cols.length} 欄，需要 ${expected} 天，請重新對齊日期＋星期列`};
+ if(excess===0)return {ok:true,skipped:0,reason:'偵測欄位數符合月份天數；不排除任何欄位'};
+ const b=state.boxes.date;
+ if(!b||b.h<22)return {ok:false,skipped:0,reason:'日期框太薄，請同時選到「日期＋星期」兩行，才能自動判斷週計'};
+ const arr=cols.map((c,i)=>{const score=weekdayInkScore(c,b);c.inkScore=score;return {c,i,score}});
+ const ranked=[...arr].sort((a,b)=>a.score-b.score);
+ // Require separation: weekday text should have substantially more ink
+ // than a genuinely empty weekly-summary weekday cell.
+ const low=ranked.slice(0,excess),rest=ranked.slice(excess);
+ const cutoff=rest[0]?.score??1,maxLow=Math.max(...low.map(z=>z.score));
+ if(maxLow>0.022 || (cutoff<0.024 && cutoff-maxLow<0.016)){
+   return {ok:false,skipped:0,reason:`偵測到 ${excess} 個額外欄，但僅有 ${ranked.filter(z=>z.score<0.022).length} 個疑似空白星期格。無法確認時不自動刪除，請微調日期框（需涵蓋星期文字）`};
+ }
+ low.forEach(z=>z.c.skip=true);
+ return {ok:true,skipped:low.length,reason:`以星期欄文字／空白判斷，自動排除 ${low.length} 個非日期欄（非寬度判斷）`};
 }
 $('detect').onclick=()=>{
  const b=state.boxes.date;
@@ -166,7 +194,7 @@ $('detect').onclick=()=>{
 };
 $('autoSkip').onclick=()=>{autoMark(state.columns);renderColumns();draw()};
 $('evenColumns').onclick=()=>{if(!state.boxes.date)return;const b=state.boxes.date,n=Math.max(1,Math.min(62,Number($('totalCols').value)||days()));state.columns=Array.from({length:n},(_,i)=>({x1:b.x+b.w*i/n,x2:b.x+b.w*(i+1)/n,skip:false}));renderColumns();draw()};
-function renderColumns(){const root=$('cells');root.innerHTML='';const count=state.columns.filter(c=>!c.skip).length;const ok=count===days();$('autoSkip').disabled=state.columns.length===0;$('evenColumns').disabled=!state.boxes.date;$('runOCR').disabled=!ok||!state.boxes.shift||state.ocrBusy;if(state.columns.length){state.columns.forEach((c,i)=>{const btn=document.createElement('button');btn.type='button';btn.className='cell '+(c.skip?'off':'');const b=document.createElement('div');b.className='top';b.textContent=c.skip?'排除':String(state.columns.slice(0,i+1).filter(x=>!x.skip).length)+' 日';const s=document.createElement('div');s.className='sub';s.textContent=`第${i+1}欄 · ${Math.round(c.x2-c.x1)}px`;btn.append(b,s);btn.onclick=()=>{c.skip=!c.skip;renderColumns();draw()};root.append(btn)});setStatus('colStatus',`偵測到 ${state.columns.length} 欄｜有效日期 ${count}／${days()} 天${ok?' ✅ 可開始辨識':' ⚠️ 請重新框選完整日期列，或使用進階模式'}`,ok?'good':'error')} }
+function renderColumns(){const root=$('cells');root.innerHTML='';const count=state.columns.filter(c=>!c.skip).length;const ok=count===days();$('autoSkip').disabled=state.columns.length===0;$('evenColumns').disabled=!state.boxes.date;$('runOCR').disabled=!ok||!state.boxes.shift||state.ocrBusy;if(state.columns.length){state.columns.forEach((c,i)=>{const btn=document.createElement('button');btn.type='button';btn.className='cell '+(c.skip?'off':'');const b=document.createElement('div');b.className='top';b.textContent=c.skip?'排除':String(state.columns.slice(0,i+1).filter(x=>!x.skip).length)+' 日';const s=document.createElement('div');s.className='sub';s.textContent=`第${i+1}欄 · 星期墨量${(100*(c.inkScore||0)).toFixed(1)}%`;btn.append(b,s);btn.onclick=()=>{c.skip=!c.skip;renderColumns();draw()};root.append(btn)});setStatus('colStatus',`偵測到 ${state.columns.length} 欄｜有效日期 ${count}／${days()} 天${ok?' ✅ 可開始辨識':' ⚠️ 請重新框選完整日期列，或使用進階模式'}`,ok?'good':'error')} }
 const colorMap={'晚':'#ffab46','全':'#ffc3ca','早':'#80d4f7','忠':'#7dd0c7','內':'#b9d4a1','休':'#e4e9f1','例':'#e7eaef','國':'#fbc7a3','年':'#ead8b7','待':'#f6d5a1'};
 function color(s){const p=Object.keys(colorMap).find(k=>s.startsWith(k));return colorMap[p]||'#cfe2f6'}
 function ensureShifts(){for(let i=1;i<=days();i++)if(!(dkey(i) in state.shifts))state.shifts[dkey(i)]=''}
@@ -305,11 +333,47 @@ $('clearShifts').onclick=()=>{if(!confirm(`要清空 ${year.value} 年 ${month.v
 const quick={active:'date',rows:{date:null,shift:null},bounds:{date:{left:0,right:100},shift:{left:0,right:100}}};
 const qc=$('quickCanvas');
 function qDims(){const im=state.img;return im?{w:im.naturalWidth||im.width,h:im.naturalHeight||im.height}:null}
-function qActive(key){quick.active=key;$('quickDate').className=key==='date'?'':'secondary';$('quickShift').className=key==='shift'?'':'secondary';const r=quick.rows[key],dim=qDims();if(dim){$('quickY').max=dim.h;$('quickH').max=Math.max(70,Math.min(180,Math.round(dim.h*.3)));if(r){$('quickY').value=Math.round(r.y+r.h/2);$('quickH').value=Math.round(r.h)}else{$('quickY').value=key==='date'?Math.round(dim.h*.065):Math.round(dim.h*.3);$('quickH').value=key==='date'?Math.round(dim.h*.065):Math.round(dim.h*.032)}}const b=quick.bounds[key];$('quickStart').value=b.left;$('quickEnd').value=b.right;$('quickPrompt').innerHTML=`請直接<b>點一下圖片上的${key==='date'?'日期＋星期列':'個人班別代碼列'}</b>（不需拖曳）；也可以用下方滑桿調整。`;qDraw()}
+function qActive(key){quick.active=key;$('quickDate').className=key==='date'?'':'secondary';$('quickShift').className=key==='shift'?'':'secondary';const r=quick.rows[key],dim=qDims();if(dim){$('quickY').max=dim.h;$('quickH').max=Math.max(70,Math.min(180,Math.round(dim.h*.3)));if(r){$('quickY').value=Math.round(r.y+r.h/2);$('quickH').value=Math.round(r.h)}else{$('quickY').value=key==='date'?Math.round(dim.h*.065):Math.round(dim.h*.3);$('quickH').value=key==='date'?Math.round(dim.h*.065):Math.round(dim.h*.032)}}const b=quick.bounds[key];$('quickStart').value=b.left;$('quickEnd').value=b.right;$('quickPrompt').innerHTML=`請點選${key==='date'?'日期＋星期列':'個人班別代碼列'}；<b>框選後可按住色框上下拖動</b>，拖上下邊線調高度。`;qDraw()}
 function qSet(key,cy,height){const d=qDims();if(!d)return;const left=quick.bounds[key].left/100*d.w,right=quick.bounds[key].right/100*d.w;const h=Math.max(8,Math.min(d.h,Math.round(height)));const y=Math.max(0,Math.min(d.h-h,Math.round(cy-h/2)));quick.rows[key]={x:left,y,w:Math.max(1,right-left),h};state.boxes[key]={...quick.rows[key]};state.columns=[];renderColumns();regions();qDraw()}
-function qDraw(){const d=qDims();if(!d)return;const ctx=qc.getContext('2d');ctx.clearRect(0,0,d.w,d.h);ctx.drawImage(state.img,0,0,d.w,d.h);for(const [key,fill,stroke] of [['date','#ff5c9a35','#ce2771'],['shift','#32b7bd3a','#07878e']]){const r=quick.rows[key];if(!r)continue;ctx.fillStyle=fill;ctx.fillRect(r.x,r.y,r.w,r.h);ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.strokeRect(r.x,r.y,r.w,r.h);ctx.fillStyle=stroke;ctx.font='bold 22px sans-serif';ctx.fillText(key==='date'?'日期':'班別',r.x+6,Math.max(23,r.y-5))}const r=quick.rows[quick.active];$('quickYOut').textContent=r?Math.round(r.y+r.h/2)+'px':'—';$('quickHOut').textContent=r?Math.round(r.h)+'px':'—';$('quickStartOut').textContent=quick.bounds[quick.active].left+'%';$('quickEndOut').textContent=quick.bounds[quick.active].right+'%';$('quickRegions').textContent=`日期：${quick.rows.date?'✅ 已選 '+Math.round(quick.rows.date.y)+'px':'尚未選'}　｜　班別：${quick.rows.shift?'✅ 已選 '+Math.round(quick.rows.shift.y)+'px':'尚未選'}`;qThumbs()}
+function qDraw(){const d=qDims();if(!d)return;const ctx=qc.getContext('2d');ctx.clearRect(0,0,d.w,d.h);ctx.drawImage(state.img,0,0,d.w,d.h);for(const [key,fill,stroke] of [['date','#ff5c9a35','#ce2771'],['shift','#32b7bd3a','#07878e']]){const r=quick.rows[key];if(!r)continue;ctx.fillStyle=fill;ctx.fillRect(r.x,r.y,r.w,r.h);ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.strokeRect(r.x,r.y,r.w,r.h);ctx.fillStyle=stroke;
+ for(const yy of [r.y,r.y+r.h]){ctx.fillRect(Math.max(r.x+4,r.x+r.w/2-35),yy-4,70,8)}
+ ctx.fillStyle=stroke;ctx.font='bold 22px sans-serif';ctx.fillText(key==='date'?'日期':'班別',r.x+6,Math.max(23,r.y-5))}const r=quick.rows[quick.active];$('quickYOut').textContent=r?Math.round(r.y+r.h/2)+'px':'—';$('quickHOut').textContent=r?Math.round(r.h)+'px':'—';$('quickStartOut').textContent=quick.bounds[quick.active].left+'%';$('quickEndOut').textContent=quick.bounds[quick.active].right+'%';$('quickRegions').textContent=`日期：${quick.rows.date?'✅ 已選 '+Math.round(quick.rows.date.y)+'px':'尚未選'}　｜　班別：${quick.rows.shift?'✅ 已選 '+Math.round(quick.rows.shift.y)+'px':'尚未選'}`;qThumbs()}
 function qThumbs(){const root=$('quickThumbs');root.replaceChildren();const d=qDims();if(!d)return;for(const key of ['date','shift']){const r=quick.rows[key];if(!r)continue;const wrap=document.createElement('div');wrap.className='quickThumb';const title=document.createElement('b');title.textContent=key==='date'?'① 日期列截取預覽':'② 班別列截取預覽';const c=document.createElement('canvas');c.width=Math.max(1,Math.round(r.w));c.height=Math.max(1,Math.round(r.h));c.getContext('2d').drawImage(state.img,r.x,r.y,r.w,r.h,0,0,c.width,c.height);wrap.append(title,c);root.append(wrap)}}
-qc.addEventListener('click',e=>{const d=qDims();if(!d)return;const rect=qc.getBoundingClientRect();const cy=(e.clientY-rect.top)/rect.height*d.h;const height=quick.rows[quick.active]?.h||Number($('quickH').value)||20;qSet(quick.active,cy,height);if(quick.active==='date'&&!quick.rows.shift)qActive('shift')});
+let qPointer=null;
+function qY(ev){const r=qc.getBoundingClientRect(),d=qDims();return (ev.clientY-r.top)/r.height*d.h}
+qc.addEventListener('pointerdown',e=>{
+ const d=qDims();if(!d)return;
+ const y=qY(e),r=quick.rows[quick.active];
+ const tolerance=Math.max(7,13*d.h/Math.max(1,qc.getBoundingClientRect().height));
+ let action='pick';
+ if(r){if(Math.abs(y-r.y)<tolerance)action='top';else if(Math.abs(y-(r.y+r.h))<tolerance)action='bottom';else if(y>=r.y&&y<=r.y+r.h)action='move'}
+ qPointer={id:e.pointerId,start:y,action,old:r&&{...r},moved:false};
+ // Pointer capture only for selections, not horizontal swiping outside a box.
+ if(action!=='pick'){qc.setPointerCapture(e.pointerId);e.preventDefault()}
+});
+qc.addEventListener('pointermove',e=>{
+ if(!qPointer||qPointer.id!==e.pointerId||qPointer.action==='pick')return;
+ const delta=qY(e)-qPointer.start,r=qPointer.old;
+ if(Math.abs(delta)>1)qPointer.moved=true;
+ let top=r.y,bottom=r.y+r.h;
+ if(qPointer.action==='move'){top+=delta;bottom+=delta}
+ if(qPointer.action==='top')top+=delta;
+ if(qPointer.action==='bottom')bottom+=delta;
+ const d=qDims();top=Math.max(0,Math.min(d.h-8,top));bottom=Math.max(top+8,Math.min(d.h,bottom));
+ qSet(quick.active,(top+bottom)/2,bottom-top);
+ e.preventDefault();
+});
+qc.addEventListener('pointerup',e=>{
+ if(!qPointer||qPointer.id!==e.pointerId)return;
+ const p=qPointer;qPointer=null;
+ if(p.action!=='pick')return;
+ const d=qDims();if(!d)return;
+ const cy=qY(e),h=quick.rows[quick.active]?.h||Number($('quickH').value)||20;
+ qSet(quick.active,cy,h);
+ if(quick.active==='date'&&!quick.rows.shift)qActive('shift');
+});
+qc.addEventListener('pointercancel',()=>qPointer=null);
+
 $('quickDate').onclick=()=>qActive('date');$('quickShift').onclick=()=>qActive('shift');
 $('quickY').oninput=e=>{const d=qDims();if(!d)return;const h=quick.rows[quick.active]?.h||Number($('quickH').value);qSet(quick.active,Number(e.target.value),h)};
 $('quickH').oninput=e=>{const d=qDims();if(!d)return;const r=quick.rows[quick.active],cy=r?r.y+r.h/2:Number($('quickY').value);qSet(quick.active,cy,Number(e.target.value))};
