@@ -1,0 +1,58 @@
+name: Build and publish shift calendar
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Node setup
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser OCR packages
+        run: |
+          mkdir -p .ocr-build
+          npm install --prefix .ocr-build --no-audit --no-fund --save=false tesseract.js@6.0.1
+      - name: Assemble static page and OCR assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p site/ocr/core site/ocr/lang
+          cp index.html site/index.html
+          cp .ocr-build/node_modules/tesseract.js/dist/tesseract.min.js site/ocr/
+          cp .ocr-build/node_modules/tesseract.js/dist/worker.min.js site/ocr/
+          cp .ocr-build/node_modules/tesseract.js-core/*.js site/ocr/core/
+          cp .ocr-build/node_modules/tesseract.js-core/*.wasm site/ocr/core/
+          for lang in chi_tra eng; do
+            curl --fail --location --retry 3 --connect-timeout 15 --max-time 120 \
+              "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/${lang}.traineddata" \
+              -o "site/ocr/lang/${lang}.traineddata"
+            gzip -9 "site/ocr/lang/${lang}.traineddata"
+          done
+          test -s site/ocr/tesseract.min.js
+          test -s site/ocr/worker.min.js
+          test -s site/ocr/lang/chi_tra.traineddata.gz
+          test -s site/ocr/lang/eng.traineddata.gz
+      - name: Set up Pages
+        uses: actions/configure-pages@v5
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site
+      - name: Deploy to Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
