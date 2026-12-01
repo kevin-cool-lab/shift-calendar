@@ -68,7 +68,7 @@ details.help{background:#fff8fb;border:1px solid #f4d9e5;border-radius:11px;padd
 <header><div class="inner"><h1>班表轉換器</h1></div></header>
 <main>
 <section class="panel"><h2><span class="step">01</span> 選擇月份、上傳班表</h2><div class="flex"><label>年份 <input id="year" type="number" min="2020" max="2100" value="2026" style="width:90px"></label><label>月份 <select id="month"></select></label><label style="flex:1;min-width:210px">班表圖片 <input id="file" type="file" accept="image/*"></label></div><details class="help"><summary>說明</summary><p class="muted">圖片只在這台裝置處理，不會傳到伺服器。支援 PNG、JPG、手機截圖。使用同一張圖片分別選取日期與班別列，圖片請包含整月資料。</p></details></section>
-<section class="panel" id="quickSection"><h2><span class="step">02</span> 手機快速選取（推薦）</h2>
+<section class="panel" id="quickSection"><h2><span class="step">02</span> 選取列表</h2>
 <details class="help"><summary>說明</summary><p class="muted">先點日期與星期兩列，再點自己的班別代碼列。按住選取框可上下移動，拖曳上、下邊緣可調整高度。日期框要完整包含日期文字。</p></details>
 <div class="quickPanel">
 <div class="quickActions"><button type="button" id="quickDate">① 點選日期列</button><button type="button" class="secondary" id="quickShift">② 點選班別列</button></div>
@@ -88,7 +88,7 @@ details.help{background:#fff8fb;border:1px solid #f4d9e5;border-radius:11px;padd
 </details>
 <section class="panel" id="columnsPanel"><h2><span class="step">03</span> 日期對應</h2><details class="help"><summary>說明</summary><p class="muted">系統從星期列的文字與空白判斷非日期欄。若偵測有疑慮，將禁止 OCR，以免班別錯位。下方可查看日期與原始欄位對應。</p></details><div id="colStatus" class="status">請先用手機快速選取日期列和班別列，再分析欄位。</div><div class="controls"><button id="autoSkip" class="secondary" disabled>重新分析日期</button><button id="evenColumns" class="secondary hidden" disabled>平均切分</button><label class="mini hidden">總欄數 <input id="totalCols" type="number" min="1" max="62" value="33"></label></div><details class="help" id="columnDetails"><summary>查看欄位對應</summary><div id="cells" class="cells"></div></details></section>
 <section class="panel"><h2><span class="step">04</span> OCR 辨識班別</h2><details class="help"><summary>說明</summary><p class="muted">支援早、晚、全、內、忠與休／例／國／年。無法確定的班別保留待確認，圖片不會傳到外部伺服器。</p></details><div class="flex"><details class="help" style="flex:1 1 100%"><summary>說明：辨識語言設定</summary><label>辨識語言 <select id="lang"><option value="chi_tra+eng">繁體中文 + 英文（完整）</option><option value="chi_tra" selected>只用繁體中文</option><option value="eng">只用英文（較快，但無法辨識休／例等中文字）</option></select></label></details><button id="runOCR" disabled>開始 OCR 辨識</button><button id="retry" class="secondary" disabled>重試初始化</button><button id="stopOCR" class="danger" disabled>停止 OCR</button></div><div class="bar" id="progressBar"><div id="progressFill"></div></div><div id="progressTxt" class="muted" aria-live="polite">尚未開始</div><div id="ocrStatus" class="status" style="margin-top:10px">請先完成日期分析，再進行 OCR。</div><details class="help"><summary>說明與偵錯紀錄</summary><pre id="ocrLog" style="white-space:pre-wrap;font-size:11px;max-height:230px;overflow:auto"></pre><p class="muted">GitHub Pages 版本會優先使用同站 OCR 資源，不依賴外部 CDN。請確認 GitHub Actions 的 OCR 部署成功；單獨用 file:// 開啟 HTML 時 OCR 資源可能無法載入。</p></details></section>
-<section class="panel"><h2><span class="step">05</span> 確認班別並產生月曆</h2><details class="help"><summary>說明</summary><p class="muted">逐日核對原始裁切圖，選擇正確班別。未確認的日期不會擅自當成休假；班別保存在本機瀏覽器。</p></details><div class="controls"><button id="exportPNG" class="secondary">下載月曆圖片 PNG</button><button id="exportICS">下載 .ics 行事曆</button><button id="exportCSV" class="secondary">下載 CSV</button><button id="saveJSON" class="secondary">下載 JSON</button><button id="clearShifts" class="danger">清空班別</button></div><details class="help"><summary>說明</summary><p class="muted">ICS 以全天事件匯出，不虛構上下班時間；休、例、國等預設不匯入工作班次。</p></details><div id="reviewSummary" class="reviewbanner">尚未執行 OCR。辨識後可對照每一天的原圖裁切確認。</div><div class="shiftlegend"><span>早 01–11</span><span>晚 01–13</span><span>全 01–14</span><span>內 01–03</span><span>忠 01–04</span><span>休／例／國／年</span></div><div id="editor" class="quickedit" style="margin:15px 0"></div><h2>月曆預覽</h2><div class="gridcal" id="calendar"></div></section>
+<section class="panel"><h2><span class="step">05</span> 確認班別並產生月曆</h2><details class="help"><summary>說明</summary><p class="muted">逐日核對原始裁切圖，選擇正確班別。未確認的日期不會擅自當成休假；班別保存在本機瀏覽器。</p></details><div class="controls"><button id="exportPNG" class="secondary">匯出直式月曆圖片</button><button id="exportICS">下載 .ics 行事曆</button><button id="exportCSV" class="secondary">下載 CSV</button><button id="saveJSON" class="secondary">下載 JSON</button><button id="clearShifts" class="danger">清空班別</button></div><details class="help"><summary>說明</summary><p class="muted">ICS 以全天事件匯出，不虛構上下班時間；休、例、國等預設不匯入工作班次。</p></details><div id="reviewSummary" class="reviewbanner">尚未執行 OCR。辨識後可對照每一天的原圖裁切確認。</div><div class="shiftlegend"><span>早 01–11</span><span>晚 01–13</span><span>全 01–14</span><span>內 01–03</span><span>忠 01–04</span><span>休／例／國／年</span></div><div id="editor" class="quickedit" style="margin:15px 0"></div><h2>月曆預覽</h2><div class="gridcal" id="calendar"></div></section>
 
 </main>
 <script>
@@ -288,7 +288,7 @@ function makeEditor(){ensureShifts();const root=$('editor');root.innerHTML='';
  }
  updateReviewSummary();renderCalendar();
 }
-function renderCalendar(){const root=$('calendar');root.innerHTML='';for(const w of ['一','二','三','四','五','六','日']){const el=document.createElement('div');el.className='dow';el.textContent=w;root.append(el)}const first=(new Date(+year.value,+month.value-1,1).getDay()+6)%7;for(let i=0;i<first;i++){const el=document.createElement('div');el.className='day empty';root.append(el)}for(let i=1;i<=days();i++){const item=document.createElement('div');item.className='day';const num=document.createElement('div');num.className='num';num.textContent=i;const raw=(state.shifts[dkey(i)]||'').trim(),s=VALID_SET.has(raw)?raw:'',chip=document.createElement('div');chip.className='chip';chip.style.background=color(s||'待');chip.textContent=s||'待確認';chip.title='點擊跳至編輯區';item.append(num,chip);item.onclick=()=>{document.querySelector(`#editor input[data-day="${i}"]`)?.focus();$('editor').scrollIntoView({behavior:'smooth',block:'center'})};root.append(item)}}
+function renderCalendar(){const root=$('calendar');root.innerHTML='';for(const w of ['一','二','三','四','五','六','日']){const el=document.createElement('div');el.className='dow';el.textContent=w;root.append(el)}const first=(new Date(+year.value,+month.value-1,1).getDay()+6)%7;for(let i=0;i<first;i++){const el=document.createElement('div');el.className='day empty';root.append(el)}for(let i=1;i<=days();i++){const item=document.createElement('div');item.className='day';const num=document.createElement('div');num.className='num';num.textContent=i;const raw=(state.shifts[dkey(i)]||'').trim(),s=VALID_SET.has(raw)?raw:'',chip=document.createElement('div');chip.className='chip';chip.style.background=color(s||'待');chip.textContent=s||'待確認';chip.title='點擊跳至編輯區';item.append(num,chip);item.onclick=()=>{document.querySelector(`#editor select[data-day="${i}"]`)?.focus();$('editor').scrollIntoView({behavior:'smooth',block:'center'})};root.append(item)}}
 function saveLocal(){try{localStorage.setItem('scheduleV9:'+year.value+'-'+month.value,JSON.stringify(Object.fromEntries(Array.from({length:days()},(_,i)=>[dkey(i+1),state.shifts[dkey(i+1)]||'']))))}catch(e){}}
 function loadLocal(){state.ocrInfo={};state.verified={};try{const v=JSON.parse(localStorage.getItem('scheduleV9:'+year.value+'-'+month.value)||'{}');for(const [k,value] of Object.entries(v)){state.shifts[k]=VALID_SET.has(value)?value:''}}catch(e){}makeEditor()}
 year.onchange=month.onchange=()=>{state.columns=[];state.mappingReady=false;renderColumns();loadLocal()};loadLocal();
@@ -299,7 +299,7 @@ function validFromRaw(raw){
  // Explicit Chinese prefix and number: safe only if fully valid, never infer ambiguous Latin glyphs as Chinese.
  if(VALID_SET.has(s))return s;
  const m=s.match(/^(早|晚|全|內|忠)(\d{1,2})$/);
- if(m){const c=m[1]+m[2].padStart(2,'0');if(VALID_SET.has(c))return c}
+ if(m&&m[2].length===2){const c=m[1]+m[2];if(VALID_SET.has(c))return c} // 單一數字不自動補零：早1 可能是早11 或早01
  return '';
 }
 function distance(a,b){ // conservative edit-distance only for suggestions, never automatic assignment
@@ -307,6 +307,9 @@ function distance(a,b){ // conservative edit-distance only for suggestions, neve
 }
 function suggestions(raw){
  const s=canonicalOCR(raw);if(!s)return [];
+ // 例如「早1」有早01、早11兩種合理候選，絕不自動選早01。
+ const partial=s.match(/^(早|晚|全|內|忠)([0-9])$/);
+ if(partial){const [_,prefix,digit]=partial;return [prefix+digit+digit,prefix+'0'+digit].filter(c=>VALID_SET.has(c));}
  let out=VALID_CODES.map(c=>({c,d:distance(s,canonicalOCR(c))})).filter(x=>x.d<=Math.max(1,Math.floor(s.length/2))).sort((a,b)=>a.d-b.d);
  // If two OCRs share numerals, prefer showing same suffix codes, without assuming an ambiguous prefix.
  const match=s.match(/(\d{2})/);if(match){const num=match[1];for(const c of VALID_CODES)if(c.endsWith(num)&&!out.some(x=>x.c===c))out.push({c,d:2})}
@@ -341,8 +344,10 @@ function preprocess(c,mode='gray'){
 function cropCell(col,mode='gray'){
  const b=state.boxes.shift,im=state.img,w=col.x2-col.x1;
  // Top band of shift code, not the hours row; exclude right dropdown arrow and grid borders.
- const x=Math.max(0,Math.round(col.x1+Math.max(2,w*.025)));
- const x2=Math.min(im.width,Math.round(col.x2-w*.23));
+ // 工作表在週計欄後，文字有時貼近左邊界；此時用較寬的裁切避免截掉「忠」。
+ const all=state.columns;const idx=all.indexOf(col);const afterSummary=idx>0&&all[idx-1]?.skip;
+ const x=Math.max(0,Math.round(col.x1+(afterSummary?-Math.min(7,w*.13):Math.max(1,w*.015))));
+ const x2=Math.min(im.width,Math.round(col.x2-w*.16));
  const y=Math.max(0,Math.round(b.y+b.h*.10));
  const y2=Math.min(im.height,Math.round(b.y+b.h*.91));
  const cw=Math.max(1,x2-x),ch=Math.max(1,y2-y);
@@ -380,7 +385,41 @@ $('exportCSV').onclick=()=>{const rows=[['日期','星期','班別'],...Array.fr
 $('saveJSON').onclick=()=>{download(`班表_${year.value}_${month.value}.json`,JSON.stringify({year:+year.value,month:+month.value,shifts:Object.fromEntries(Array.from({length:days()},(_,i)=>[dkey(i+1),state.shifts[dkey(i+1)]||'']))},null,2),'application/json')};
 $('exportICS').onclick=()=>{const f=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');const t=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');let rows=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ShiftCalendarV3//ZH-TW','CALSCALE:GREGORIAN','X-WR-CALNAME:排班月曆'];let count=0;for(let i=1;i<=days();i++){const shift=(state.shifts[dkey(i)]||'').trim();if(!VALID_SET.has(shift)||HOLIDAYS.includes(shift))continue;const start=dkey(i).replace(/-/g,''),next=new Date(+year.value,+month.value-1,i+1),end=`${next.getFullYear()}${String(next.getMonth()+1).padStart(2,'0')}${String(next.getDate()).padStart(2,'0')}`;rows.push('BEGIN:VEVENT',`UID:${start}-${i}@shiftcalendar.local`,`DTSTAMP:${t}`,`DTSTART;VALUE=DATE:${start}`,`DTEND;VALUE=DATE:${end}`,`SUMMARY:${f(shift)}`,'END:VEVENT');count++}rows.push('END:VCALENDAR');download(`排班_${year.value}_${month.value}.ics`,rows.join('\r\n'),'text/calendar;charset=utf-8');setStatus('ocrStatus',`已匯出 ${count} 筆工作班別，為全天事件（沒有假設上下班時間）。`,'good')};
 
-$('exportPNG').onclick=()=>{const d=days(),cellW=170,cellH=120,pad=34,cols=7,rows=Math.ceil(((new Date(+year.value,+month.value-1,1).getDay()+6)%7+d)/7);const c=document.createElement('canvas');c.width=cols*cellW+pad*2;c.height=195+rows*cellH+pad;const ctx=c.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#193452';ctx.font='bold 36px sans-serif';ctx.fillText(`${year.value} 年 ${month.value} 月 · 排班月曆`,pad,55);ctx.font='18px sans-serif';for(let j=0;j<7;j++){ctx.fillStyle='#64758a';ctx.fillText(['一','二','三','四','五','六','日'][j],pad+j*cellW+12,120)}const first=(new Date(+year.value,+month.value-1,1).getDay()+6)%7;for(let i=1;i<=d;i++){const q=first+i-1,col=q%7,row=Math.floor(q/7),x=pad+col*cellW,y=140+row*cellH,s=state.shifts[dkey(i)]||'待確認';ctx.fillStyle='#edf1f6';ctx.fillRect(x+2,y+2,cellW-5,cellH-5);ctx.fillStyle='#243f59';ctx.font='bold 20px sans-serif';ctx.fillText(String(i),x+13,y+31);ctx.fillStyle=color(s);ctx.fillRect(x+8,y+44,cellW-17,54);ctx.fillStyle='#18334f';ctx.font='bold 21px sans-serif';ctx.textAlign='center';ctx.fillText(s.length>10?s.slice(0,10):s,x+cellW/2,y+79);ctx.textAlign='start'}c.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`月曆_${year.value}_${month.value}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)},'image/png')};
+$('exportPNG').onclick=async()=>{
+ const count=days(), cols=7, first=(new Date(+year.value,+month.value-1,1).getDay()+6)%7;
+ const weeks=Math.ceil((first+count)/cols);
+ // 手機直式分享圖：7 格橫排，5~6 週縱排，留出較高的每日格。
+ const W=980,pad=32,gap=7,boxW=(W-pad*2-gap*6)/7,boxH=215;
+ const top=240, footer=38,H=top+weeks*(boxH+gap)+footer;
+ const c=document.createElement('canvas');c.width=W;c.height=H;
+ const ctx=c.getContext('2d');ctx.fillStyle='#fff8fb';ctx.fillRect(0,0,W,H);
+ function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+ ctx.fillStyle='#9b2d65';ctx.font='bold 46px system-ui, sans-serif';ctx.textAlign='left';ctx.fillText(`${year.value} 年 ${month.value} 月`,pad,72);
+ ctx.fillStyle='#a76d88';ctx.font='24px system-ui, sans-serif';ctx.fillText('班表轉換器',pad,114);
+ for(let d=0;d<7;d++){ctx.textAlign='center';ctx.font='29px system-ui, sans-serif';ctx.fillStyle='#626f86';ctx.fillText(['一','二','三','四','五','六','日'][d],pad+d*(boxW+gap)+boxW/2,193)}
+ for(let day=1;day<=count;day++){
+  const q=first+day-1,row=Math.floor(q/7),col=q%7,x=pad+col*(boxW+gap),y=top+row*(boxH+gap);
+  rounded(x,y,boxW,boxH,19,'#fff');ctx.strokeStyle='#f0d3e2';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,boxW-2,boxH-2);
+  ctx.textAlign='left';ctx.fillStyle='#9c466e';ctx.font='30px system-ui, sans-serif';ctx.fillText(String(day),x+13,y+41);
+  const raw=(state.shifts[dkey(day)]||'').trim(),shift=VALID_SET.has(raw)?raw:'';
+  rounded(x+7,y+75,boxW-14,83,13,shift?color(shift):'#ffe0b6');
+  ctx.fillStyle='#4f2c49';ctx.textAlign='center';ctx.font=`bold ${shift.length>3?27:31}px system-ui, sans-serif`;
+  const label=shift||'待確認';ctx.fillText(label,x+boxW/2,y+125,boxW-18);
+ }
+ ctx.textAlign='left';
+ const filename=`班表_${year.value}_${String(month.value).padStart(2,'0')}_直式.png`;
+ c.toBlob(async blob=>{
+  if(!blob){setStatus('ocrStatus','圖片產生失敗，請重試','error');return;}
+  // iOS Safari 可透過分享選單選擇「儲存影像」，網頁無法直接寫入相簿。
+  const file=new File([blob],filename,{type:'image/png'});
+  if(navigator.share&&navigator.canShare?.({files:[file]})){
+   try{await navigator.share({files:[file],title:'班表月曆'});return;}
+   catch(e){if(e.name==='AbortError')return;}
+  }
+  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),12000);
+  setStatus('ocrStatus','圖片已下載。若想儲存到 iPhone 相簿，請開啟圖片後按分享 → 儲存影像。','good');
+ },'image/png');
+};
 $('clearShifts').onclick=()=>{if(!confirm(`要清空 ${year.value} 年 ${month.value} 月的班別嗎？`))return;for(let i=1;i<=days();i++)state.shifts[dkey(i)]='';makeEditor();saveLocal()};
 
 // V5 simple tap-to-select row workflow; legacy advanced drag remains available.
